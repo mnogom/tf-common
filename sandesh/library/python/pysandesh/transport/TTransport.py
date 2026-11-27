@@ -17,7 +17,7 @@
 # under the License.
 #
 
-from io import StringIO
+from io import StringIO, BytesIO
 from struct import pack, unpack
 
 from pysandesh.Thrift import TException
@@ -340,3 +340,28 @@ class TFileObjectTransport(TTransportBase):
 
     def flush(self):
         self.fileobj.flush()
+
+class TBytesBuffer(TMemoryBuffer):
+    def __init__(self, initial_bytes: bytes = b""):
+        self._buffer = BytesIO(initial_bytes)
+
+    def write(self, buf: str | bytes) -> None:
+        if isinstance(buf, str):
+            buf = buf.encode("UTF-8")
+        return super().write(buf)
+
+    def readAll(self, sz: int) -> bytes | None:
+        buff = b""
+        have = 0
+        while have < sz:
+            chunk = self.read(sz - have)
+            have += len(chunk)
+            buff += chunk
+
+            if len(chunk) == 0:
+                return None
+
+        return buff
+
+    def tell(self) -> int:
+        return self._buffer.tell()

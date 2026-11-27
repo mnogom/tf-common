@@ -1362,6 +1362,8 @@ void t_py_generator::generate_py_sandesh_definition(ofstream& out,
   } else if (sandesh_type->is_sandesh_trace() ||
              sandesh_type->is_sandesh_trace_object()) {
     base_class = "sandesh_base.SandeshTrace";
+  } else if (sandesh_type->is_sandesh_buffer()) {
+    base_class = "object";
   } else {
     throw "compiler error: unsupported sandesh type " +
       t_base_type::t_base_name(sandesh_type->get_base());
